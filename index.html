@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Panel de Recompensas Familiares</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f0f4ff;
+    --card: #ffffff;
+    --primary: #5b6ef5;
+    --primary-light: #eef0ff;
+    --accent: #ff6b6b;
+    --accent2: #ffd166;
+    --accent3: #06d6a0;
+    --accent4: #ff9f43;
+    --text: #2d3561;
+    --text-light: #6b7280;
+    --border: #e5e7f0;
+    --shadow: 0 4px 20px rgba(91,110,245,0.10);
+    --radius: 18px;
+    --radius-sm: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  h1,h2,h3,.brand { font-family: 'Fredoka One', cursive; }
+
+  /* ===== HEADER ===== */
+  .header {
+    background: linear-gradient(135deg, #5b6ef5 0%, #7c6ef5 100%);
+    color: white;
+    padding: 16px 20px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 4px 20px rgba(91,110,245,0.3);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .header-brand { font-size: 22px; letter-spacing: 0.5px; }
+  .header-brand span { color: var(--accent2); }
+  .header-actions { display: flex; gap: 10px; align-items: center; }
+  .btn-icon {
+    background: rgba(255,255,255,0.2);
+    border: none; color: white;
+    width: 40px; height: 40px; border-radius: 12px;
+    font-size: 18px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+  }
+  .btn-icon:active { background: rgba(255,255,255,0.35); }
+
+  /* ===== CHILD SELECTOR ===== */
+  .child-selector {
+    background: white;
+    padding: 16px 20px;
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .child-selector::-webkit-scrollbar { display: none; }
+  .child-tab {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    cursor: pointer; flex-shrink: 0;
+    transition: transform 0.2s;
+  }
+  .child-tab:active { transform: scale(0.94); }
+  .child-avatar {
+    width: 58px; height: 58px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+    border: 3px solid transparent;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    background: var(--primary-light);
+  }
+  .child-tab.active .child-avatar {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(91,110,245,0.25);
+  }
+  .child-tab .child-name {
+    font-size: 12px; font-weight: 700;
+    color: var(--text-light);
+    transition: color 0.2s;
+  }
+  .child-tab.active .child-name { color: var(--primary); }
+
+  /* ===== MAIN LAYOUT ===== */
+  .main { padding: 16px 16px 100px; max-width: 700px; margin: 0 auto; }
+
+  /* ===== CARDS ===== */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 16px; font-weight: 800;
+    color: var(--text); margin-bottom: 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-title .icon { font-size: 20px; }
+
+  /* ===== POINTS CARD ===== */
+  .points-card {
+    background: linear-gradient(135deg, #5b6ef5 0%, #7c6ef5 100%);
+    color: white; text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .points-card::before {
+    content: ''; position: absolute; right: -40px; top: -40px;
+    width: 160px; height: 160px; border-radius: 50%;
+    background: rgba(255,255,255,0.08);
+  }
+  .points-card::after {
+    content: ''; position: absolute; left: -30px; bottom: -50px;
+    width: 130px; height: 130px; border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+  }
+  .points-number {
+    font-family: 'Fredoka One', cursive;
+    font-size: 72px; line-height: 1;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.15);
+  }
+  .points-label { font-size: 14px; opacity: 0.85; margin-top: 2px; font-weight: 600; }
+  .points-meta { display: flex; justify-content: center; gap: 24px; margin-top: 14px; }
+  .points-meta-item { text-align: center; }
+  .points-meta-item .val { font-size: 20px; font-weight: 800; }
+  .points-meta-item .lbl { font-size: 11px; opacity: 0.75; font-weight: 600; }
+
+  /* ===== PROGRESS BAR ===== */
+  .progress-section { margin-top: 16px; }
+  .progress-label {
+    display: flex; justify-content: space-between;
+    font-size: 13px; font-weight: 700; margin-bottom: 8px;
+    color: rgba(255,255,255,0.9);
+  }
+  .progress-track {
+    background: rgba(255,255,255,0.25);
+    border-radius: 100px; height: 14px; overflow: hidden;
+    position: relative;
+  }
+  .progress-fill {
+    background: linear-gradient(90deg, #ffd166, #ffb347);
+    height: 100%; border-radius: 100px;
+    transition: width 0.6s cubic-bezier(0.34,1.56,0.64,1);
+    position: relative;
+  }
+  .progress-fill::after {
+    content: ''; position: absolute; right: 0; top: 0;
+    width: 6px; height: 100%;
+    background: rgba(255,255,255,0.4);
+    border-radius: 100px;
+  }
+  .goal-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.2);
+    border-radius: 100px;
+    padding: 4px 12px;
+    font-size: 12px; font-weight: 700;
+    margin-top: 10px;
+  }
+
+  /* ===== TASKS ===== */
+  .task-item {
+    display: flex; align-items: center; gap: 14px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .task-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .task-item:first-child { padding-top: 0; }
+  .task-check {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 2.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-size: 14px; color: transparent;
+    transition: all 0.2s;
+    background: white;
+  }
+  .task-item.done .task-check {
+    background: var(--accent3);
+    border-color: var(--accent3);
+    color: white;
+  }
+  .task-info { flex: 1; }
+  .task-name { font-size: 15px; font-weight: 700; color: var(--text); transition: color 0.2s; }
+  .task-item.done .task-name { text-decoration: line-through; color: var(--text-light); }
+  .task-pts {
+    font-size: 12px; font-weight: 700;
+    color: var(--accent3); background: #e8fdf5;
+    padding: 2px 8px; border-radius: 100px;
+  }
+
+  /* ===== BEHAVIOR BUTTONS ===== */
+  .behavior-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .behavior-btn {
+    border: none; border-radius: var(--radius-sm);
+    padding: 12px 10px; cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px; font-weight: 700;
+    text-align: left;
+    transition: transform 0.15s, box-shadow 0.15s;
+    display: flex; align-items: center; gap: 8px;
+    line-height: 1.3;
+  }
+  .behavior-btn:active { transform: scale(0.96); }
+  .behavior-btn.positive {
+    background: #e8fdf5; color: #059669;
+  }
+  .behavior-btn.negative {
+    background: #fff1f0; color: #dc2626;
+  }
+  .behavior-btn .b-pts {
+    margin-left: auto; font-size: 15px; font-weight: 800;
+    white-space: nowrap;
+  }
+
+  /* ===== VIDEOGAME ===== */
+  .vg-display {
+    text-align: center;
+    padding: 10px 0;
+  }
+  .vg-time {
+    font-family: 'Fredoka One', cursive;
+    font-size: 52px; color: var(--primary);
+    line-height: 1;
+  }
+  .vg-time-label { font-size: 13px; color: var(--text-light); font-weight: 600; margin-top: 2px; }
+  .vg-track {
+    background: var(--primary-light);
+    border-radius: 100px; height: 10px;
+    margin: 14px 0 16px;
+    overflow: hidden;
+  }
+  .vg-fill {
+    background: linear-gradient(90deg, var(--primary), #a78bfa);
+    height: 100%; border-radius: 100px;
+    transition: width 0.5s ease;
+  }
+  .vg-actions { display: flex; gap: 10px; }
+  .btn {
+    flex: 1; border: none; border-radius: var(--radius-sm);
+    padding: 13px 10px; font-family: 'Nunito', sans-serif;
+    font-size: 14px; font-weight: 800; cursor: pointer;
+    transition: transform 0.15s, opacity 0.2s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-outline { background: var(--primary-light); color: var(--primary); }
+  .btn-danger { background: #fff1f0; color: #dc2626; }
+  .btn-success { background: #e8fdf5; color: #059669; }
+  .btn-warn { background: #fffbeb; color: #d97706; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* ===== BOTTOM NAV ===== */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: white;
+    border-top: 1px solid var(--border);
+    display: flex;
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+    z-index: 100;
+  }
+  .nav-btn {
+    flex: 1; border: none; background: none;
+    padding: 10px 0 8px;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    cursor: pointer; color: var(--text-light);
+    font-size: 10px; font-weight: 700; font-family: 'Nunito', sans-serif;
+    transition: color 0.2s;
+  }
+  .nav-btn .nav-icon { font-size: 22px; }
+  .nav-btn.active { color: var(--primary); }
+
+  /* ===== MODAL OVERLAY ===== */
+  .overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 200;
+    display: flex; align-items: flex-end;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.25s;
+  }
+  .overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: white;
+    border-radius: 28px 28px 0 0;
+    padding: 24px 20px 36px;
+    width: 100%;
+    transform: translateY(100%);
+    transition: transform 0.3s cubic-bezier(0.34,1.2,0.64,1);
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+  .overlay.open .modal { transform: translateY(0); }
+  .modal-handle {
+    width: 40px; height: 4px; background: var(--border);
+    border-radius: 100px; margin: 0 auto 20px;
+  }
+  .modal-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 22px; margin-bottom: 18px;
+    color: var(--text);
+  }
+
+  /* ===== PIN PAD ===== */
+  .pin-display {
+    display: flex; gap: 12px; justify-content: center;
+    margin-bottom: 24px;
+  }
+  .pin-dot {
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--border);
+    transition: background 0.15s;
+  }
+  .pin-dot.filled { background: var(--primary); }
+  .pin-grid {
+    display: grid; grid-template-columns: repeat(3,1fr);
+    gap: 12px; max-width: 280px; margin: 0 auto;
+  }
+  .pin-key {
+    background: var(--primary-light);
+    border: none; border-radius: 14px;
+    height: 60px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 22px; color: var(--primary);
+    cursor: pointer;
+    transition: transform 0.1s, background 0.15s;
+  }
+  .pin-key:active { transform: scale(0.93); background: #dde1ff; }
+  .pin-key.del { background: #fff1f0; color: var(--accent); }
+  .pin-error { color: var(--accent); text-align: center; font-weight: 700; font-size: 14px; margin-top: 8px; min-height: 20px; }
+
+  /* ===== ADMIN PANEL ===== */
+  #adminView { display: none; }
+  .admin-section { margin-bottom: 20px; }
+  .admin-section-title {
+    font-size: 13px; font-weight: 800; color: var(--text-light);
+    text-transform: uppercase; letter-spacing: 0.7px;
+    margin-bottom: 12px;
+  }
+  .input-row { display: flex; gap: 8px; margin-bottom: 10px; }
+  .inp {
+    flex: 1; border: 2px solid var(--border); border-radius: var(--radius-sm);
+    padding: 11px 14px; font-size: 14px; font-family: 'Nunito', sans-serif;
+    color: var(--text); outline: none;
+    transition: border-color 0.2s;
+  }
+  .inp:focus { border-color: var(--primary); }
+  .inp-sm { width: 80px; flex: none; }
+  .list-item {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--bg); border-radius: var(--radius-sm);
+    padding: 11px 14px; margin-bottom: 8px;
+    font-size: 14px; font-weight: 700;
+  }
+  .list-item .pts-badge {
+    background: var(--primary); color: white;
+    border-radius: 100px; padding: 2px 10px;
+    font-size: 12px;
+  }
+  .list-item .del-btn {
+    background: none; border: none; color: var(--accent);
+    font-size: 18px; cursor: pointer; padding: 2px 4px;
+  }
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 0; border-bottom: 1px solid var(--border);
+    font-size: 14px; font-weight: 700;
+  }
+  .toggle-row:last-child { border-bottom: none; }
+
+  /* ===== WEEK CLOSE MODAL ===== */
+  .week-result {
+    background: var(--bg); border-radius: var(--radius-sm);
+    padding: 14px; margin-bottom: 10px;
+    display: flex; align-items: center; gap: 12px;
+    font-size: 14px; font-weight: 700;
+  }
+  .week-result .avatar { font-size: 28px; }
+  .week-result .info { flex: 1; }
+  .week-result .info .name { font-size: 15px; }
+  .week-result .info .sub { font-size: 12px; font-weight: 600; color: var(--text-light); }
+  .week-result .badge {
+    font-size: 22px;
+  }
+
+  /* ===== NOTIFICATION TOAST ===== */
+  .toast {
+    position: fixed; top: 80px; left: 50%; transform: translateX(-50%) translateY(-20px);
+    background: var(--text); color: white;
+    padding: 10px 20px; border-radius: 100px;
+    font-size: 14px; font-weight: 700;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    z-index: 500;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s, transform 0.3s;
+    white-space: nowrap;
+  }
+  .toast.show {
+    opacity: 1; transform: translateX(-50%) translateY(0);
+  }
+
+  /* ===== EMPTY STATE ===== */
+  .empty { text-align: center; padding: 30px; color: var(--text-light); font-size: 14px; font-weight: 600; }
+
+  /* ===== VIEWS ===== */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ===== EMOJI PICKER ===== */
+  .emoji-grid {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 12px;
+  }
+  .emoji-opt {
+    font-size: 28px; cursor: pointer; padding: 6px;
+    border-radius: 10px; border: 2px solid transparent;
+    transition: border-color 0.15s;
+  }
+  .emoji-opt.selected { border-color: var(--primary); background: var(--primary-light); }
+
+  /* misc */
+  .flex-row { display: flex; gap: 10px; }
+  .mt8 { margin-top: 8px; }
+  .mt12 { margin-top: 12px; }
+  .section-sep { height: 1px; background: var(--border); margin: 10px 0; }
+  .text-center { text-align: center; }
+  .fw700 { font-weight: 700; }
+  .color-primary { color: var(--primary); }
+  .color-success { color: var(--accent3); }
+  .color-danger { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-brand">🌟 <span>Recompensas</span> Familiares</div>
+  <div class="header-actions">
+    <button class="btn-icon" onclick="requirePin('dayReset')" title="Nuevo día">🌅</button>
+    <button class="btn-icon" onclick="requirePin('weekClose')" title="Cerrar semana">📅</button>
+    <button class="btn-icon" onclick="requirePin('admin')" title="Configuración">⚙️</button>
+  </div>
+</div>
+
+<!-- CHILD SELECTOR -->
+<div class="child-selector" id="childSelector"></div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- HOME VIEW -->
+  <div class="view active" id="homeView">
+
+    <!-- POINTS CARD -->
+    <div class="card points-card" id="pointsCard">
+      <div class="points-number" id="pointsNum">0</div>
+      <div class="points-label">Puntos acumulados esta semana</div>
+      <div class="points-meta">
+        <div class="points-meta-item">
+          <div class="val" id="tasksCount">0/0</div>
+          <div class="lbl">Tareas hoy</div>
+        </div>
+        <div class="points-meta-item">
+          <div class="val" id="vgMinDisplay">0 min</div>
+          <div class="lbl">Juegos hoy</div>
+        </div>
+      </div>
+      <div class="progress-section">
+        <div class="progress-label">
+          <span>Meta semanal</span>
+          <span id="progressPct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressBar" style="width:0%"></div>
+        </div>
+        <div class="goal-badge">🎯 <span id="goalLabel">Meta: 0 pts</span> — <span id="rewardLabel">...</span></div>
+      </div>
+    </div>
+
+    <!-- TAREAS DIARIAS -->
+    <div class="card">
+      <div class="card-title"><span class="icon">✅</span> Tareas del día</div>
+      <div id="taskList"></div>
+    </div>
+
+    <!-- ACTITUD Y COMPORTAMIENTO -->
+    <div class="card">
+      <div class="card-title"><span class="icon">⭐</span> Actitud y comportamiento</div>
+      <div class="behavior-grid" id="behaviorGrid"></div>
+    </div>
+
+    <!-- VIDEOJUEGOS -->
+    <div class="card">
+      <div class="card-title"><span class="icon">🎮</span> Tiempo de videojuegos</div>
+      <div class="vg-display">
+        <div class="vg-time" id="vgAvailable">0</div>
+        <div class="vg-time-label">minutos disponibles hoy</div>
+      </div>
+      <div class="vg-track">
+        <div class="vg-fill" id="vgBar" style="width:0%"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--text-light);margin-bottom:12px">
+        <span>Usado: <span id="vgUsed">0</span> min</span>
+        <span>Límite: <span id="vgLimit">60</span> min/día</span>
+      </div>
+      <div class="vg-actions">
+        <button class="btn btn-primary" onclick="requirePin('buyVg')">🕹️ Canjear tiempo</button>
+        <button class="btn btn-outline" id="vgTimerBtn" onclick="toggleVgTimer()">▶ Iniciar</button>
+      </div>
+      <div id="vgTimerDisplay" style="text-align:center;margin-top:10px;font-size:13px;font-weight:700;color:var(--primary);display:none"></div>
+    </div>
+
+  </div><!-- end homeView -->
+
+  <!-- ADMIN VIEW -->
+  <div class="view" id="adminView">
+    <div class="card">
+      <div class="card-title"><span class="icon">⚙️</span> Panel de Administración</div>
+
+      <!-- Meta semanal -->
+      <div class="admin-section">
+        <div class="admin-section-title">Meta Semanal</div>
+        <div class="input-row">
+          <input class="inp" type="number" id="adminGoalPts" placeholder="Puntos meta" min="1">
+          <input class="inp" type="text" id="adminReward" placeholder="Recompensa (ej: salida al cine)">
+        </div>
+        <button class="btn btn-primary" style="width:100%" onclick="saveGoal()">Guardar meta</button>
+      </div>
+
+      <div class="section-sep"></div>
+
+      <!-- PIN -->
+      <div class="admin-section">
+        <div class="admin-section-title">Código Parental</div>
+        <div class="input-row">
+          <input class="inp" type="password" id="adminNewPin" placeholder="Nuevo PIN (4 dígitos)" maxlength="4" inputmode="numeric">
+          <input class="inp" type="password" id="adminNewPin2" placeholder="Repetir PIN" maxlength="4" inputmode="numeric">
+        </div>
+        <button class="btn btn-outline" style="width:100%" onclick="changePin()">Cambiar PIN</button>
+      </div>
+
+      <div class="section-sep"></div>
+
+      <!-- Videojuegos config -->
+      <div class="admin-section">
+        <div class="admin-section-title">Videojuegos</div>
+        <div class="input-row">
+          <input class="inp" type="number" id="adminVgCost" placeholder="Coste en puntos por compra" min="1">
+          <input class="inp inp-sm" type="number" id="adminVgMinPerBuy" placeholder="Min/compra" min="1">
+        </div>
+        <div class="input-row">
+          <input class="inp" type="number" id="adminVgDailyLimit" placeholder="Límite diario (minutos)" min="1">
+        </div>
+        <button class="btn btn-outline" style="width:100%" onclick="saveVgConfig()">Guardar configuración</button>
+      </div>
+
+      <div class="section-sep"></div>
+
+      <!-- Hijos -->
+      <div class="admin-section">
+        <div class="admin-section-title">Hijos</div>
+        <div id="childList"></div>
+        <div class="mt8">
+          <div class="input-row">
+            <input class="inp" type="text" id="newChildName" placeholder="Nombre del niño">
+            <div style="display:flex;flex-direction:column;justify-content:center">
+              <span style="font-size:24px;cursor:pointer" id="newChildEmojiPick" onclick="openEmojiPicker('child')">😊</span>
+            </div>
+          </div>
+          <button class="btn btn-success" style="width:100%" onclick="addChild()">+ Agregar hijo</button>
+        </div>
+      </div>
+
+      <div class="section-sep"></div>
+
+      <!-- Tareas -->
+      <div class="admin-section">
+        <div class="admin-section-title">Tareas Diarias</div>
+        <div id="taskAdminList"></div>
+        <div class="input-row mt8">
+          <input class="inp" type="text" id="newTaskName" placeholder="Nueva tarea">
+          <input class="inp inp-sm" type="number" id="newTaskPts" placeholder="Pts" min="1">
+        </div>
+        <button class="btn btn-success" style="width:100%" onclick="addTask()">+ Agregar tarea</button>
+      </div>
+
+      <div class="section-sep"></div>
+
+      <!-- Comportamientos -->
+      <div class="admin-section">
+        <div class="admin-section-title">Comportamientos</div>
+        <div id="behaviorAdminList"></div>
+        <div class="input-row mt8">
+          <input class="inp" type="text" id="newBehaviorName" placeholder="Comportamiento">
+          <input class="inp inp-sm" type="number" id="newBehaviorPts" placeholder="Pts" min="-100">
+        </div>
+        <button class="btn btn-success" style="width:100%" onclick="addBehavior()">+ Agregar comportamiento</button>
+      </div>
+
+      <div class="section-sep"></div>
+
+      <button class="btn btn-danger" style="width:100%;margin-top:4px" onclick="closeAdmin()">Cerrar panel</button>
+    </div>
+  </div><!-- end adminView -->
+
+</div><!-- end main -->
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button class="nav-btn active" id="navHome" onclick="switchView('home')">
+    <span class="nav-icon">🏠</span>
+    <span>Inicio</span>
+  </button>
+  <button class="nav-btn" id="navAdmin" onclick="requirePin('admin')">
+    <span class="nav-icon">⚙️</span>
+    <span>Admin</span>
+  </button>
+</div>
+
+<!-- PIN MODAL -->
+<div class="overlay" id="pinOverlay" onclick="closePinIfBg(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="pinTitle">🔒 Código Parental</div>
+    <div class="pin-display" id="pinDots">
+      <div class="pin-dot" id="d0"></div>
+      <div class="pin-dot" id="d1"></div>
+      <div class="pin-dot" id="d2"></div>
+      <div class="pin-dot" id="d3"></div>
+    </div>
+    <div class="pin-grid">
+      <button class="pin-key" onclick="pinKey('1')">1</button>
+      <button class="pin-key" onclick="pinKey('2')">2</button>
+      <button class="pin-key" onclick="pinKey('3')">3</button>
+      <button class="pin-key" onclick="pinKey('4')">4</button>
+      <button class="pin-key" onclick="pinKey('5')">5</button>
+      <button class="pin-key" onclick="pinKey('6')">6</button>
+      <button class="pin-key" onclick="pinKey('7')">7</button>
+      <button class="pin-key" onclick="pinKey('8')">8</button>
+      <button class="pin-key" onclick="pinKey('9')">9</button>
+      <button class="pin-key" onclick="pinCancel()">✕</button>
+      <button class="pin-key" onclick="pinKey('0')">0</button>
+      <button class="pin-key del" onclick="pinDelete()">⌫</button>
+    </div>
+    <div class="pin-error" id="pinError"></div>
+  </div>
+</div>
+
+<!-- BUY VG MODAL -->
+<div class="overlay" id="buyVgOverlay" onclick="closeBuyVgIfBg(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">🕹️ Canjear tiempo de juego</div>
+    <div style="text-align:center;padding:10px 0 18px">
+      <div style="font-size:48px;font-family:'Fredoka One',cursive;color:var(--primary)" id="buyVgPts">0</div>
+      <div style="font-size:14px;font-weight:700;color:var(--text-light)">puntos disponibles</div>
+    </div>
+    <div class="card" style="background:var(--primary-light);box-shadow:none;text-align:center;padding:16px">
+      <div style="font-size:14px;font-weight:700;color:var(--text-light)">Cada compra:</div>
+      <div style="font-size:28px;font-family:'Fredoka One',cursive;color:var(--primary)" id="buyVgInfo">0 pts → 0 min</div>
+    </div>
+    <div style="margin-top:16px;display:flex;gap:10px">
+      <button class="btn btn-outline" style="flex:1" onclick="closeBuyVg()">Cancelar</button>
+      <button class="btn btn-primary" style="flex:1" onclick="confirmBuyVg()">✅ Canjear</button>
+    </div>
+    <div id="buyVgError" style="color:var(--accent);text-align:center;font-weight:700;font-size:13px;margin-top:8px;min-height:18px"></div>
+  </div>
+</div>
+
+<!-- DAY RESET MODAL -->
+<div class="overlay" id="dayResetOverlay" onclick="closeDayResetIfBg(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">🌅 Nuevo día</div>
+    <p style="font-size:14px;color:var(--text-light);margin-bottom:20px">Esto desmarcará todas las tareas y reiniciará el tiempo de videojuegos del día. <strong>Los puntos de la semana no se borran.</strong></p>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-outline" style="flex:1" onclick="closeDayReset()">Cancelar</button>
+      <button class="btn btn-primary" style="flex:1" onclick="confirmDayReset()">✅ Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- WEEK CLOSE MODAL -->
+<div class="overlay" id="weekCloseOverlay" onclick="closeWeekCloseIfBg(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">📅 Cierre de semana</div>
+    <div id="weekResultsList"></div>
+    <p style="font-size:13px;color:var(--text-light);margin-top:12px;margin-bottom:18px">Al confirmar, todos los puntos se reiniciarán para comenzar una nueva semana.</p>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-outline" style="flex:1" onclick="closeWeekClose()">Cancelar</button>
+      <button class="btn btn-warn" style="flex:1" onclick="confirmWeekClose()">🔄 Cerrar semana</button>
+    </div>
+  </div>
+</div>
+
+<!-- EMOJI PICKER MODAL -->
+<div class="overlay" id="emojiOverlay" onclick="closeEmojiIfBg(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Elige un emoji</div>
+    <div class="emoji-grid" id="emojiGrid"></div>
+    <button class="btn btn-primary" style="width:100%" onclick="confirmEmoji()">Confirmar</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+//  DATA & STATE
+// ============================================================
+const CHILD_EMOJIS = ['😊','🦁','🐯','🐻','🐼','🦊','🐰','🐸','🐧','🦋','🌟','🚀','⚽','🎸','🎨','🧩','🦄','🐬','🐉','🌈'];
+
+const DEFAULT_DATA = {
+  pin: '1234',
+  weekGoal: { points: 100, reward: 'Salida especial' },
+  vgConfig: { costPerBuy: 10, minPerBuy: 30, dailyLimit: 90 },
+  tasks: [
+    { id: 1, name: 'Estudiar / tarea escolar', points: 15 },
+    { id: 2, name: 'Ordenar habitación', points: 10 },
+    { id: 3, name: 'Bañarse', points: 5 },
+    { id: 4, name: 'Hacer la cama', points: 5 },
+    { id: 5, name: 'Leer 15 minutos', points: 10 },
+  ],
+  behaviors: [
+    { id: 1, name: 'Ayudó en casa', points: 10, positive: true },
+    { id: 2, name: 'Fue amable', points: 8, positive: true },
+    { id: 3, name: 'Se esforzó extra', points: 12, positive: true },
+    { id: 4, name: 'Desobedeció', points: -10, positive: false },
+    { id: 5, name: 'Peleó con hermano/a', points: -8, positive: false },
+    { id: 6, name: 'No hizo lo que se le pidió', points: -5, positive: false },
+  ],
+  children: [
+    { id: 1, name: 'Ana', emoji: '🦋', weekPoints: 0, tasksToday: {}, vgUsedToday: 0 },
+    { id: 2, name: 'Luis', emoji: '🚀', weekPoints: 0, tasksToday: {}, vgUsedToday: 0 },
+  ],
+  nextChildId: 3,
+  nextTaskId: 6,
+  nextBehaviorId: 7,
+};
+
+let data = {};
+let currentChildId = null;
+let pinContext = null;
+let pinBuffer = '';
+let vgTimerInterval = null;
+let vgTimerRunning = false;
+let vgSecondsLeft = 0;
+let emojiContext = null;
+let selectedEmoji = '😊';
+
+// ============================================================
+//  STORAGE
+// ============================================================
+function save() {
+  try { localStorage.setItem('familyRewards_v2', JSON.stringify(data)); } catch(e) {}
+}
+function load() {
+  try {
+    const raw = localStorage.getItem('familyRewards_v2');
+    if (raw) { data = JSON.parse(raw); return; }
+  } catch(e) {}
+  data = JSON.parse(JSON.stringify(DEFAULT_DATA));
+}
+
+// ============================================================
+//  INIT
+// ============================================================
+function init() {
+  load();
+  if (!data.children || data.children.length === 0) {
+    data = JSON.parse(JSON.stringify(DEFAULT_DATA));
+  }
+  currentChildId = data.children[0].id;
+  renderAll();
+}
+
+function getChild(id) {
+  return data.children.find(c => c.id === (id ?? currentChildId));
+}
+
+// ============================================================
+//  RENDER
+// ============================================================
+function renderAll() {
+  renderChildSelector();
+  renderHome();
+}
+
+function renderChildSelector() {
+  const sel = document.getElementById('childSelector');
+  sel.innerHTML = data.children.map(c => `
+    <div class="child-tab ${c.id === currentChildId ? 'active' : ''}" onclick="selectChild(${c.id})">
+      <div class="child-avatar">${c.emoji}</div>
+      <div class="child-name">${c.name}</div>
+    </div>
+  `).join('');
+}
+
+function renderHome() {
+  const child = getChild();
+  if (!child) return;
+
+  // Points
+  document.getElementById('pointsNum').textContent = child.weekPoints;
+
+  // Progress
+  const goal = data.weekGoal.points || 1;
+  const pct = Math.min(100, Math.round((child.weekPoints / goal) * 100));
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressPct').textContent = pct + '%';
+  document.getElementById('goalLabel').textContent = `Meta: ${goal} pts`;
+  document.getElementById('rewardLabel').textContent = data.weekGoal.reward || '...';
+
+  // Tasks
+  const done = data.tasks.filter(t => child.tasksToday[t.id]).length;
+  document.getElementById('tasksCount').textContent = `${done}/${data.tasks.length}`;
+  renderTaskList(child);
+
+  // Behaviors
+  renderBehaviors();
+
+  // VG
+  const cfg = data.vgConfig;
+  const available = Math.max(0, (cfg.dailyLimit || 60) - (child.vgUsedToday || 0));
+  document.getElementById('vgAvailable').textContent = available;
+  document.getElementById('vgUsed').textContent = child.vgUsedToday || 0;
+  document.getElementById('vgLimit').textContent = cfg.dailyLimit || 60;
+  document.getElementById('vgMinDisplay').textContent = (child.vgUsedToday || 0) + ' min';
+  const barPct = Math.min(100, Math.round(((child.vgUsedToday || 0) / (cfg.dailyLimit || 60)) * 100));
+  document.getElementById('vgBar').style.width = barPct + '%';
+}
+
+function renderTaskList(child) {
+  const list = document.getElementById('taskList');
+  if (!data.tasks.length) {
+    list.innerHTML = '<div class="empty">No hay tareas configuradas</div>';
+    return;
+  }
+  list.innerHTML = data.tasks.map(t => {
+    const done = !!child.tasksToday[t.id];
+    return `
+      <div class="task-item ${done ? 'done' : ''}" onclick="toggleTask(${t.id})">
+        <div class="task-check">${done ? '✓' : ''}</div>
+        <div class="task-info">
+          <div class="task-name">${t.name}</div>
+        </div>
+        <div class="task-pts">+${t.points} pts</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderBehaviors() {
+  const grid = document.getElementById('behaviorGrid');
+  if (!data.behaviors.length) {
+    grid.innerHTML = '<div class="empty" style="grid-column:span 2">No hay comportamientos configurados</div>';
+    return;
+  }
+  grid.innerHTML = data.behaviors.map(b => `
+    <button class="behavior-btn ${b.positive ? 'positive' : 'negative'}" onclick="requirePin('behavior_${b.id}')">
+      <span>${b.name}</span>
+      <span class="b-pts">${b.points > 0 ? '+' : ''}${b.points}</span>
+    </button>
+  `).join('');
+}
+
+// ============================================================
+//  CHILD SELECT
+// ============================================================
+function selectChild(id) {
+  stopVgTimer();
+  currentChildId = id;
+  renderAll();
+}
+
+// ============================================================
+//  TASKS
+// ============================================================
+function toggleTask(taskId) {
+  const child = getChild();
+  const task = data.tasks.find(t => t.id === taskId);
+  if (!task) return;
+  if (child.tasksToday[taskId]) {
+    child.tasksToday[taskId] = false;
+    child.weekPoints = Math.max(0, child.weekPoints - task.points);
+    showToast(`-${task.points} pts: ${task.name}`);
+  } else {
+    child.tasksToday[taskId] = true;
+    child.weekPoints += task.points;
+    showToast(`+${task.points} pts: ${task.name} ✅`);
+  }
+  save(); renderHome();
+}
+
+// ============================================================
+//  PIN SYSTEM
+// ============================================================
+function requirePin(ctx) {
+  pinContext = ctx;
+  pinBuffer = '';
+  updatePinDots();
+  document.getElementById('pinError').textContent = '';
+  let title = '🔒 Código Parental';
+  if (ctx === 'admin') title = '⚙️ Acceso Admin';
+  else if (ctx === 'buyVg') title = '🎮 Canjear tiempo';
+  else if (ctx === 'dayReset') title = '🌅 Nuevo día';
+  else if (ctx === 'weekClose') title = '📅 Cerrar semana';
+  else if (ctx.startsWith('behavior_')) title = '⭐ Registrar comportamiento';
+  document.getElementById('pinTitle').textContent = title;
+  document.getElementById('pinOverlay').classList.add('open');
+}
+
+function closePinIfBg(e) {
+  if (e.target === document.getElementById('pinOverlay')) closePinModal();
+}
+function closePinModal() {
+  document.getElementById('pinOverlay').classList.remove('open');
+  pinBuffer = ''; pinContext = null;
+  updatePinDots();
+}
+function pinKey(k) {
+  if (pinBuffer.length >= 4) return;
+  pinBuffer += k;
+  updatePinDots();
+  if (pinBuffer.length === 4) setTimeout(checkPin, 120);
+}
+function pinDelete() { pinBuffer = pinBuffer.slice(0, -1); updatePinDots(); }
+function pinCancel() { closePinModal(); }
+function updatePinDots() {
+  for (let i = 0; i < 4; i++) {
+    document.getElementById('d' + i).className = 'pin-dot' + (i < pinBuffer.length ? ' filled' : '');
+  }
+}
+function checkPin() {
+  if (pinBuffer === data.pin) {
+    document.getElementById('pinOverlay').classList.remove('open');
+    const ctx = pinContext;
+    pinBuffer = ''; pinContext = null; updatePinDots();
+    handlePinSuccess(ctx);
+  } else {
+    document.getElementById('pinError').textContent = '❌ Código incorrecto';
+    pinBuffer = ''; updatePinDots();
+    setTimeout(() => { document.getElementById('pinError').textContent = ''; }, 1500);
+  }
+}
+function handlePinSuccess(ctx) {
+  if (ctx === 'admin') openAdmin();
+  else if (ctx === 'buyVg') openBuyVg();
+  else if (ctx === 'dayReset') openDayReset();
+  else if (ctx === 'weekClose') openWeekClose();
+  else if (ctx.startsWith('behavior_')) {
+    const bId = parseInt(ctx.split('_')[1]);
+    applyBehavior(bId);
+  }
+}
+
+// ============================================================
+//  BEHAVIOR
+// ============================================================
+function applyBehavior(bId) {
+  const behavior = data.behaviors.find(b => b.id === bId);
+  if (!behavior) return;
+  const child = getChild();
+  child.weekPoints = Math.max(0, child.weekPoints + behavior.points);
+  save(); renderHome();
+  showToast(`${behavior.points > 0 ? '+' : ''}${behavior.points} pts: ${behavior.name}`);
+}
+
+// ============================================================
+//  BUY VG
+// ============================================================
+function openBuyVg() {
+  const child = getChild();
+  const cfg = data.vgConfig;
+  document.getElementById('buyVgPts').textContent = child.weekPoints;
+  document.getElementById('buyVgInfo').textContent = `${cfg.costPerBuy} pts → ${cfg.minPerBuy} min`;
+  document.getElementById('buyVgError').textContent = '';
+  document.getElementById('buyVgOverlay').classList.add('open');
+}
+function closeBuyVgIfBg(e) { if (e.target === document.getElementById('buyVgOverlay')) closeBuyVg(); }
+function closeBuyVg() { document.getElementById('buyVgOverlay').classList.remove('open'); }
+function confirmBuyVg() {
+  const child = getChild();
+  const cfg = data.vgConfig;
+  const cost = cfg.costPerBuy || 10;
+  const mins = cfg.minPerBuy || 30;
+  const limit = cfg.dailyLimit || 60;
+  if (child.weekPoints < cost) {
+    document.getElementById('buyVgError').textContent = '❌ No tienes suficientes puntos';
+    return;
+  }
+  if ((child.vgUsedToday || 0) >= limit) {
+    document.getElementById('buyVgError').textContent = '❌ Alcanzaste el límite diario';
+    return;
+  }
+  child.weekPoints -= cost;
+  save(); closeBuyVg(); renderHome();
+  showToast(`¡${mins} min de juego desbloqueados! 🎮`);
+}
+
+// ============================================================
+//  VG TIMER
+// ============================================================
+function toggleVgTimer() {
+  if (vgTimerRunning) stopVgTimer();
+  else startVgTimer();
+}
+function startVgTimer() {
+  const child = getChild();
+  const cfg = data.vgConfig;
+  const available = Math.max(0, (cfg.dailyLimit || 60) - (child.vgUsedToday || 0));
+  if (available <= 0) { showToast('No tienes tiempo disponible hoy 🚫'); return; }
+  vgSecondsLeft = available * 60;
+  vgTimerRunning = true;
+  document.getElementById('vgTimerBtn').textContent = '⏹ Detener';
+  document.getElementById('vgTimerDisplay').style.display = 'block';
+  vgTimerInterval = setInterval(() => {
+    vgSecondsLeft--;
+    const m = Math.floor(vgSecondsLeft / 60);
+    const s = vgSecondsLeft % 60;
+    document.getElementById('vgTimerDisplay').textContent = `⏱ ${m}:${s.toString().padStart(2,'0')} restantes`;
+    if (vgSecondsLeft <= 0) {
+      stopVgTimer(true);
+      showToast('⏰ ¡Tiempo de juego terminado!');
+    }
+  }, 1000);
+}
+function stopVgTimer(expired = false) {
+  if (!vgTimerInterval) return;
+  clearInterval(vgTimerInterval);
+  vgTimerInterval = null;
+  const child = getChild();
+  const cfg = data.vgConfig;
+  const limit = cfg.dailyLimit || 60;
+  if (expired) {
+    child.vgUsedToday = limit;
+  } else {
+    const usedSecs = (limit * 60) - vgSecondsLeft;
+    child.vgUsedToday = Math.min(limit, Math.round(usedSecs / 60));
+  }
+  vgTimerRunning = false;
+  document.getElementById('vgTimerBtn').textContent = '▶ Iniciar';
+  document.getElementById('vgTimerDisplay').style.display = 'none';
+  save(); renderHome();
+}
+
+// ============================================================
+//  DAY RESET
+// ============================================================
+function openDayReset() {
+  document.getElementById('dayResetOverlay').classList.add('open');
+}
+function closeDayResetIfBg(e) { if (e.target === document.getElementById('dayResetOverlay')) closeDayReset(); }
+function closeDayReset() { document.getElementById('dayResetOverlay').classList.remove('open'); }
+function confirmDayReset() {
+  stopVgTimer();
+  data.children.forEach(c => {
+    c.tasksToday = {};
+    c.vgUsedToday = 0;
+  });
+  save(); closeDayReset(); renderHome();
+  showToast('¡Nuevo día comenzado! 🌅');
+}
+
+// ============================================================
+//  WEEK CLOSE
+// ============================================================
+function openWeekClose() {
+  const list = document.getElementById('weekResultsList');
+  const goal = data.weekGoal.points || 0;
+  list.innerHTML = data.children.map(c => {
+    const reached = c.weekPoints >= goal;
+    return `
+      <div class="week-result">
+        <div class="avatar">${c.emoji}</div>
+        <div class="info">
+          <div class="name fw700">${c.name}</div>
+          <div class="sub">${c.weekPoints} / ${goal} puntos</div>
+        </div>
+        <div class="badge">${reached ? '🏆' : '😔'}</div>
+      </div>
+    `;
+  }).join('');
+  document.getElementById('weekCloseOverlay').classList.add('open');
+}
+function closeWeekCloseIfBg(e) { if (e.target === document.getElementById('weekCloseOverlay')) closeWeekClose(); }
+function closeWeekClose() { document.getElementById('weekCloseOverlay').classList.remove('open'); }
+function confirmWeekClose() {
+  stopVgTimer();
+  data.children.forEach(c => {
+    c.weekPoints = 0;
+    c.tasksToday = {};
+    c.vgUsedToday = 0;
+  });
+  save(); closeWeekClose(); renderHome();
+  showToast('¡Nueva semana iniciada! 🎉');
+}
+
+// ============================================================
+//  ADMIN
+// ============================================================
+function openAdmin() {
+  document.getElementById('homeView').classList.remove('active');
+  document.getElementById('adminView').classList.add('active');
+  document.getElementById('adminView').style.display = 'block';
+  renderAdminPanel();
+  document.getElementById('navHome').classList.remove('active');
+  document.getElementById('navAdmin').classList.add('active');
+}
+function closeAdmin() {
+  document.getElementById('adminView').style.display = 'none';
+  document.getElementById('adminView').classList.remove('active');
+  document.getElementById('homeView').classList.add('active');
+  document.getElementById('navAdmin').classList.remove('active');
+  document.getElementById('navHome').classList.add('active');
+  renderHome();
+}
+function switchView(v) {
+  if (v === 'home') closeAdmin();
+}
+
+function renderAdminPanel() {
+  // Goal
+  document.getElementById('adminGoalPts').value = data.weekGoal.points || '';
+  document.getElementById('adminReward').value = data.weekGoal.reward || '';
+  // VG
+  document.getElementById('adminVgCost').value = data.vgConfig.costPerBuy || '';
+  document.getElementById('adminVgMinPerBuy').value = data.vgConfig.minPerBuy || '';
+  document.getElementById('adminVgDailyLimit').value = data.vgConfig.dailyLimit || '';
+  // Children
+  renderChildAdminList();
+  // Tasks
+  renderTaskAdminList();
+  // Behaviors
+  renderBehaviorAdminList();
+}
+
+function saveGoal() {
+  const pts = parseInt(document.getElementById('adminGoalPts').value);
+  const reward = document.getElementById('adminReward').value.trim();
+  if (!pts || pts < 1) { showToast('Ingresa puntos válidos'); return; }
+  data.weekGoal = { points: pts, reward: reward || 'Recompensa especial' };
+  save(); renderHome(); showToast('Meta guardada ✅');
+}
+
+function changePin() {
+  const p1 = document.getElementById('adminNewPin').value;
+  const p2 = document.getElementById('adminNewPin2').value;
+  if (!/^\d{4}$/.test(p1)) { showToast('PIN debe ser 4 dígitos'); return; }
+  if (p1 !== p2) { showToast('Los PINs no coinciden'); return; }
+  data.pin = p1;
+  save();
+  document.getElementById('adminNewPin').value = '';
+  document.getElementById('adminNewPin2').value = '';
+  showToast('PIN actualizado ✅');
+}
+
+function saveVgConfig() {
+  const cost = parseInt(document.getElementById('adminVgCost').value);
+  const min = parseInt(document.getElementById('adminVgMinPerBuy').value);
+  const limit = parseInt(document.getElementById('adminVgDailyLimit').value);
+  if (!cost || !min || !limit) { showToast('Completa todos los campos'); return; }
+  data.vgConfig = { costPerBuy: cost, minPerBuy: min, dailyLimit: limit };
+  save(); renderHome(); showToast('Videojuegos configurados ✅');
+}
+
+// Children admin
+function renderChildAdminList() {
+  const el = document.getElementById('childList');
+  el.innerHTML = data.children.map(c => `
+    <div class="list-item">
+      <span>${c.emoji} ${c.name}</span>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="pts-badge">${c.weekPoints} pts</span>
+        ${data.children.length > 1 ? `<button class="del-btn" onclick="deleteChild(${c.id})">🗑</button>` : ''}
+      </div>
+    </div>
+  `).join('') || '<div class="empty">Sin hijos</div>';
+}
+function addChild() {
+  const name = document.getElementById('newChildName').value.trim();
+  if (!name) { showToast('Ingresa un nombre'); return; }
+  const emoji = document.getElementById('newChildEmojiPick').textContent;
+  data.children.push({ id: data.nextChildId++, name, emoji, weekPoints: 0, tasksToday: {}, vgUsedToday: 0 });
+  document.getElementById('newChildName').value = '';
+  save(); renderChildAdminList(); renderChildSelector();
+  showToast(`${emoji} ${name} agregado ✅`);
+}
+function deleteChild(id) {
+  if (data.children.length <= 1) { showToast('Debe haber al menos un hijo'); return; }
+  data.children = data.children.filter(c => c.id !== id);
+  if (currentChildId === id) currentChildId = data.children[0].id;
+  save(); renderChildAdminList(); renderChildSelector(); renderHome();
+  showToast('Perfil eliminado');
+}
+
+// Tasks admin
+function renderTaskAdminList() {
+  const el = document.getElementById('taskAdminList');
+  el.innerHTML = data.tasks.map(t => `
+    <div class="list-item">
+      <span>${t.name}</span>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="pts-badge">+${t.points}</span>
+        <button class="del-btn" onclick="removeTask(${t.id})">🗑</button>
+      </div>
+    </div>
+  `).join('') || '<div class="empty">Sin tareas</div>';
+}
+function addTask() {
+  const name = document.getElementById('newTaskName').value.trim();
+  const pts = parseInt(document.getElementById('newTaskPts').value);
+  if (!name || !pts || pts < 1) { showToast('Completa nombre y puntos'); return; }
+  data.tasks.push({ id: data.nextTaskId++, name, points: pts });
+  document.getElementById('newTaskName').value = '';
+  document.getElementById('newTaskPts').value = '';
+  save(); renderTaskAdminList(); renderHome(); showToast(`Tarea "${name}" agregada ✅`);
+}
+function removeTask(id) {
+  data.tasks = data.tasks.filter(t => t.id !== id);
+  data.children.forEach(c => { delete c.tasksToday[id]; });
+  save(); renderTaskAdminList(); renderHome(); showToast('Tarea eliminada');
+}
+
+// Behaviors admin
+function renderBehaviorAdminList() {
+  const el = document.getElementById('behaviorAdminList');
+  el.innerHTML = data.behaviors.map(b => `
+    <div class="list-item">
+      <span>${b.positive ? '✅' : '❌'} ${b.name}</span>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="pts-badge" style="background:${b.positive ? 'var(--accent3)' : 'var(--accent)'}">${b.points > 0 ? '+' : ''}${b.points}</span>
+        <button class="del-btn" onclick="removeBehavior(${b.id})">🗑</button>
+      </div>
+    </div>
+  `).join('') || '<div class="empty">Sin comportamientos</div>';
+}
+function addBehavior() {
+  const name = document.getElementById('newBehaviorName').value.trim();
+  const pts = parseInt(document.getElementById('newBehaviorPts').value);
+  if (!name || isNaN(pts)) { showToast('Completa nombre y puntos'); return; }
+  data.behaviors.push({ id: data.nextBehaviorId++, name, points: pts, positive: pts >= 0 });
+  document.getElementById('newBehaviorName').value = '';
+  document.getElementById('newBehaviorPts').value = '';
+  save(); renderBehaviorAdminList(); renderBehaviors(); showToast(`Comportamiento agregado ✅`);
+}
+function removeBehavior(id) {
+  data.behaviors = data.behaviors.filter(b => b.id !== id);
+  save(); renderBehaviorAdminList(); renderBehaviors(); showToast('Comportamiento eliminado');
+}
+
+// ============================================================
+//  EMOJI PICKER
+// ============================================================
+function openEmojiPicker(ctx) {
+  emojiContext = ctx;
+  selectedEmoji = document.getElementById(ctx === 'child' ? 'newChildEmojiPick' : 'newChildEmojiPick').textContent;
+  const grid = document.getElementById('emojiGrid');
+  grid.innerHTML = CHILD_EMOJIS.map(e => `
+    <span class="emoji-opt ${e === selectedEmoji ? 'selected' : ''}" onclick="selectEmoji('${e}')">${e}</span>
+  `).join('');
+  document.getElementById('emojiOverlay').classList.add('open');
+}
+function selectEmoji(e) {
+  selectedEmoji = e;
+  document.querySelectorAll('.emoji-opt').forEach(el => el.classList.remove('selected'));
+  event.target.classList.add('selected');
+}
+function confirmEmoji() {
+  document.getElementById('newChildEmojiPick').textContent = selectedEmoji;
+  document.getElementById('emojiOverlay').classList.remove('open');
+}
+function closeEmojiIfBg(e) { if (e.target === document.getElementById('emojiOverlay')) document.getElementById('emojiOverlay').classList.remove('open'); }
+
+// ============================================================
+//  TOAST
+// ============================================================
+let toastTimeout = null;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  if (toastTimeout) clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ============================================================
+//  START
+// ============================================================
+init();
+</script>
+</body>
+</html>
